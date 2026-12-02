@@ -1,5 +1,6 @@
 package model;
 import java.math.BigDecimal;
+import exception.InvalidAmountException;
 
 public abstract class Account {
 	private final String accountNumber;
@@ -22,5 +23,16 @@ public abstract class Account {
 	
 	private BigDecimal calculateInterest() {
 		return interestStrategy.calculateInterest(balance);
+	}
+	
+	private void validateAmount(BigDecimal amount) {
+		if(amount == null || amount.signum() <= 0) {
+			throw new InvalidAmountException("Amount must be greater than zero.");
+		}
+	}
+	
+	public void deposit(BigDecimal amount) {
+		validateAmount(amount);
+		balance = balance.add(amount);
 	}
 }
