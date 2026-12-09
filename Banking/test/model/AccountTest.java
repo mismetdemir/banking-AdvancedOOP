@@ -1,15 +1,18 @@
 package model;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.math.BigDecimal;
 import org.junit.jupiter.api.Test;
 import exception.InvalidAmountException;
 import exception.InsufficientFundsException;
+import exception.FrozenAccountException;
 
 public class AccountTest {
 	
-// Deposit tests
+// Deposit tests ================================================================
 	@Test
 	void shouldDepositIntoCheckingAccount() {
 		Account account = new CheckingAccount("CA001");
@@ -82,7 +85,9 @@ public class AccountTest {
 		assertEquals(new BigDecimal("100"), account.getBalance());
 	}
 	
-// Withdraw tests
+	
+	
+// Withdraw tests ================================================================
 	@Test
 	void shouldWithdrawFromCheckingAccount() {
 	    Account account = new CheckingAccount("CA001");
@@ -235,5 +240,121 @@ public class AccountTest {
 	    });
 
 	    assertEquals(new BigDecimal("500"), account.getBalance());
+	}
+	
+	
+	
+// Account freezing tests ============================================================
+	@Test
+	void shouldCreateActiveAccountByDefault() {
+	    Account account = new CheckingAccount("A001");
+
+	    assertFalse(account.isFrozen());
+	}
+
+	@Test
+	void shouldFreezeCheckingAccount() {
+	    Account account = new CheckingAccount("A001");
+
+	    account.freezeAccount();
+
+	    assertTrue(account.isFrozen());
+	}
+
+	@Test
+	void shouldFreezeSavingsAccount() {
+	    Account account = new SavingsAccount("A002");
+
+	    account.freezeAccount();
+
+	    assertTrue(account.isFrozen());
+	}
+
+	@Test
+	void shouldPreserveBalanceAfterFreezing() {
+	    Account account = new CheckingAccount("A001");
+	    account.deposit(new BigDecimal("500"));
+
+	    account.freezeAccount();
+
+	    assertEquals(new BigDecimal("500"), account.getBalance());
+	}
+	
+	@Test
+	void shouldRejectFreezingAlreadyFrozenAccount() {
+	    Account account = new CheckingAccount("A001");
+	    account.freezeAccount();
+
+	    assertThrows(FrozenAccountException.class, () -> {
+	        account.freezeAccount();
+	    });
+	}
+
+	@Test
+	void shouldRejectDepositIntoFrozenAccount() {
+	    Account account = new CheckingAccount("A001");
+	    account.freezeAccount();
+
+	    assertThrows(FrozenAccountException.class, () -> {
+	        account.deposit(new BigDecimal("500"));
+	    });
+	}
+
+	@Test
+	void shouldRejectWithdrawalFromFrozenCheckingAccount() {
+	    Account account = new CheckingAccount("A001");
+	    account.deposit(new BigDecimal("500"));
+	    account.freezeAccount();
+
+	    assertThrows(FrozenAccountException.class, () -> {
+	        account.withdraw(new BigDecimal("200"));
+	    });
+	}
+
+	@Test
+	void shouldRejectWithdrawalFromFrozenSavingsAccount() {
+	    Account account = new SavingsAccount("A002");
+	    account.deposit(new BigDecimal("500"));
+	    account.freezeAccount();
+
+	    assertThrows(FrozenAccountException.class, () -> {
+	        account.withdraw(new BigDecimal("200"));
+	    });
+	}
+
+	@Test
+	void shouldNotChangeBalanceAfterFrozenAccountDeposit() {
+	    Account account = new CheckingAccount("A001");
+	    account.deposit(new BigDecimal("500"));
+	    account.freezeAccount();
+
+	    assertThrows(FrozenAccountException.class, () -> {
+	        account.deposit(new BigDecimal("200"));
+	    });
+
+	    assertEquals(new BigDecimal("500"), account.getBalance());
+	}
+
+	@Test
+	void shouldNotChangeBalanceAfterFrozenAccountWithdrawal() {
+	    Account account = new CheckingAccount("A001");
+	    account.deposit(new BigDecimal("500"));
+	    account.freezeAccount();
+
+	    assertThrows(FrozenAccountException.class, () -> {
+	        account.withdraw(new BigDecimal("200"));
+	    });
+
+	    assertEquals(new BigDecimal("500"), account.getBalance());
+	}
+
+	@Test
+	void shouldCheckFrozenStatusBeforeSavingsMinimumBalance() {
+	    Account account = new SavingsAccount("A002");
+	    account.freezeAccount();
+
+	    assertThrows(FrozenAccountException.class, () -> {
+	        account.withdraw(new BigDecimal("500"));
+	    });
 	}
 }
