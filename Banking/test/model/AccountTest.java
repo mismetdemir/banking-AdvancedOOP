@@ -9,9 +9,12 @@ import org.junit.jupiter.api.Test;
 import exception.InvalidAmountException;
 import exception.InsufficientFundsException;
 import exception.FrozenAccountException;
-import exception.InvalidAccountException;;
+import exception.InvalidAccountException;
+import java.time.LocalDate;
+import exception.InvalidTransactionException;
 
 public class AccountTest {
+	private static final LocalDate TEST_DATE = LocalDate.of(2026, 1, 1);
 	
 // Account creation tests =======================================================
 	@Test
@@ -35,13 +38,21 @@ public class AccountTest {
 	    });
 	}
 	
+	@Test
+	void shouldCreateAccountWithoutTransactions() {
+	    Account account = new CheckingAccount("CA001");
+
+	    assertTrue(account.getTransactionHistory().isEmpty());
+	}
+
+	
 // Deposit tests ================================================================
 	@Test
 	void shouldDepositIntoCheckingAccount() {
 		Account account = new CheckingAccount("CA001");
 		BigDecimal amount = new BigDecimal("100");
 		
-		account.deposit(amount);
+		account.deposit(amount, TEST_DATE);
 		
 		assertEquals(new BigDecimal("100"), account.getBalance());
 	}
@@ -51,7 +62,7 @@ public class AccountTest {
 		Account account = new SavingsAccount("SA001");
 		BigDecimal amount = new BigDecimal("100");
 		
-		account.deposit(amount);
+		account.deposit(amount, TEST_DATE);
 		
 		assertEquals(new BigDecimal(100), account.getBalance());
 	}
@@ -62,8 +73,8 @@ public class AccountTest {
 		BigDecimal amount1 = new BigDecimal("200.20");
 		BigDecimal amount2 = new BigDecimal("100.10");
 		
-		account.deposit(amount1);
-		account.deposit(amount2);
+		account.deposit(amount1, TEST_DATE);
+		account.deposit(amount2, TEST_DATE);
 		
 		assertEquals(new BigDecimal("300.30"), account.getBalance());
 	}
@@ -74,7 +85,7 @@ public class AccountTest {
 		Account account = new CheckingAccount("CA001");
 		
 		assertThrows(InvalidAmountException.class, () -> {
-			account.deposit(null);
+			account.deposit(null, TEST_DATE);
 		});
 	}
 	
@@ -83,7 +94,7 @@ public class AccountTest {
 		Account account = new CheckingAccount("CA001");
 		
 		assertThrows(InvalidAmountException.class, () -> {
-			account.deposit(BigDecimal.ZERO);
+			account.deposit(BigDecimal.ZERO, TEST_DATE);
 		});
 	}
 	
@@ -92,22 +103,59 @@ public class AccountTest {
 		Account account = new SavingsAccount("SA001");
 		
 		assertThrows(InvalidAmountException.class, () -> {
-			account.deposit(new BigDecimal("-100"));
+			account.deposit(new BigDecimal("-100"), TEST_DATE);
 		});
 	}
 
 	@Test
 	void shouldNotChangeBalanceWhenDepositIsInvalid() {
 		Account account = new SavingsAccount("SA001");
-		account.deposit(new BigDecimal("100"));
+		account.deposit(new BigDecimal("100"), TEST_DATE);
 		
 		assertThrows(InvalidAmountException.class, () -> {
-			account.deposit(new BigDecimal("-100"));
+			account.deposit(new BigDecimal("-100"), TEST_DATE);
 		});
 		
 		assertEquals(new BigDecimal("100"), account.getBalance());
 	}
 	
+	@Test
+	void shouldRecordDepositTransaction() {
+	    Account account = new CheckingAccount("CA001");
+
+	    account.deposit(new BigDecimal("500"), TEST_DATE);
+
+	    assertEquals(1, account.getTransactionHistory().size());
+
+	    Transaction transaction = account.getTransactionHistory().get(0);
+
+	    assertEquals(TransactionType.DEPOSIT, transaction.getType());
+	    assertEquals(new BigDecimal("500"), transaction.getAmount());
+	    assertEquals(TEST_DATE, transaction.getDate());
+	}
+	
+	@Test
+	void shouldNotRecordInvalidDeposit() {
+	    Account account = new CheckingAccount("CA001");
+
+	    assertThrows(InvalidAmountException.class, () -> {
+	        account.deposit(new BigDecimal("-100"), TEST_DATE);
+	    });
+
+	    assertTrue(account.getTransactionHistory().isEmpty());
+	}
+	
+	@Test
+	void shouldRejectDepositWithNullDate() {
+	    Account account = new CheckingAccount("CA001");
+
+	    assertThrows(InvalidTransactionException.class, () -> {
+	        account.deposit(new BigDecimal("500"), null);
+	    });
+
+	    assertEquals(BigDecimal.ZERO, account.getBalance());
+	    assertTrue(account.getTransactionHistory().isEmpty());
+	}
 	
 	
 // Withdraw tests ================================================================
@@ -116,8 +164,8 @@ public class AccountTest {
 	    Account account = new CheckingAccount("CA001");
 	    BigDecimal amount = new BigDecimal("100");
 
-	    account.deposit(new BigDecimal("500"));
-	    account.withdraw(amount);
+	    account.deposit(new BigDecimal("500"), TEST_DATE);
+	    account.withdraw(amount, TEST_DATE);
 
 	    assertEquals(new BigDecimal("400"), account.getBalance());
 	}
@@ -127,8 +175,8 @@ public class AccountTest {
 	    Account account = new SavingsAccount("SA001");
 	    BigDecimal amount = new BigDecimal("100");
 
-	    account.deposit(new BigDecimal("500"));
-	    account.withdraw(amount);
+	    account.deposit(new BigDecimal("500"), TEST_DATE);
+	    account.withdraw(amount, TEST_DATE);
 
 	    assertEquals(new BigDecimal("400"), account.getBalance());
 	}
@@ -139,9 +187,9 @@ public class AccountTest {
 	    BigDecimal amount1 = new BigDecimal("200.20");
 	    BigDecimal amount2 = new BigDecimal("100.10");
 
-	    account.deposit(new BigDecimal("500.00"));
-	    account.withdraw(amount1);
-	    account.withdraw(amount2);
+	    account.deposit(new BigDecimal("500.00"), TEST_DATE);
+	    account.withdraw(amount1, TEST_DATE);
+	    account.withdraw(amount2, TEST_DATE);
 
 	    assertEquals(new BigDecimal("199.70"), account.getBalance());
 	}
@@ -151,8 +199,8 @@ public class AccountTest {
 	    Account account = new CheckingAccount("CA001");
 	    BigDecimal amount = new BigDecimal("500");
 
-	    account.deposit(amount);
-	    account.withdraw(amount);
+	    account.deposit(amount, TEST_DATE);
+	    account.withdraw(amount, TEST_DATE);
 
 	    assertEquals(BigDecimal.ZERO, account.getBalance());
 	}
@@ -162,8 +210,8 @@ public class AccountTest {
 	    Account account = new SavingsAccount("SA001");
 	    BigDecimal amount = new BigDecimal("400");
 
-	    account.deposit(new BigDecimal("500"));
-	    account.withdraw(amount);
+	    account.deposit(new BigDecimal("500"), TEST_DATE);
+	    account.withdraw(amount, TEST_DATE);
 
 	    assertEquals(new BigDecimal("100"), account.getBalance());
 	}
@@ -173,7 +221,7 @@ public class AccountTest {
 	    Account account = new CheckingAccount("CA001");
 
 	    assertThrows(InvalidAmountException.class, () -> {
-	        account.withdraw(null);
+	        account.withdraw(null, TEST_DATE);
 	    });
 	}
 
@@ -182,7 +230,7 @@ public class AccountTest {
 	    Account account = new CheckingAccount("CA001");
 
 	    assertThrows(InvalidAmountException.class, () -> {
-	        account.withdraw(BigDecimal.ZERO);
+	        account.withdraw(BigDecimal.ZERO, TEST_DATE);
 	    });
 	}
 
@@ -191,7 +239,7 @@ public class AccountTest {
 	    Account account = new SavingsAccount("SA001");
 
 	    assertThrows(InvalidAmountException.class, () -> {
-	        account.withdraw(new BigDecimal("-100"));
+	        account.withdraw(new BigDecimal("-100"), TEST_DATE);
 	    });
 	}
 
@@ -199,10 +247,10 @@ public class AccountTest {
 	void shouldPreventWithdrawingWhenBalanceIsInsufficient() {
 	    Account account = new CheckingAccount("CA001");
 
-	    account.deposit(new BigDecimal("100"));
+	    account.deposit(new BigDecimal("100"), TEST_DATE);
 
 	    assertThrows(InsufficientFundsException.class, () -> {
-	        account.withdraw(new BigDecimal("101"));
+	        account.withdraw(new BigDecimal("101"), TEST_DATE);
 	    });
 	}
 
@@ -211,7 +259,7 @@ public class AccountTest {
 	    Account account = new CheckingAccount("CA001");
 
 	    assertThrows(InsufficientFundsException.class, () -> {
-	        account.withdraw(new BigDecimal("100"));
+	        account.withdraw(new BigDecimal("100"), TEST_DATE);
 	    });
 	}
 
@@ -219,10 +267,10 @@ public class AccountTest {
 	void shouldPreventWithdrawingBelowSavingsAccountMinimumBalance() {
 	    Account account = new SavingsAccount("SA001");
 
-	    account.deposit(new BigDecimal("500"));
+	    account.deposit(new BigDecimal("500"), TEST_DATE);
 
 	    assertThrows(InsufficientFundsException.class, () -> {
-	        account.withdraw(new BigDecimal("401"));
+	        account.withdraw(new BigDecimal("401"), TEST_DATE);
 	    });
 	}
 
@@ -230,10 +278,10 @@ public class AccountTest {
 	void shouldNotChangeBalanceWhenWithdrawalIsInvalid() {
 	    Account account = new CheckingAccount("CA001");
 
-	    account.deposit(new BigDecimal("100"));
+	    account.deposit(new BigDecimal("100"), TEST_DATE);
 
 	    assertThrows(InvalidAmountException.class, () -> {
-	        account.withdraw(new BigDecimal("-100"));
+	        account.withdraw(new BigDecimal("-100"), TEST_DATE);
 	    });
 
 	    assertEquals(new BigDecimal("100"), account.getBalance());
@@ -243,10 +291,10 @@ public class AccountTest {
 	void shouldNotChangeBalanceWhenFundsAreInsufficient() {
 	    Account account = new CheckingAccount("CA001");
 
-	    account.deposit(new BigDecimal("100"));
+	    account.deposit(new BigDecimal("100"), TEST_DATE);
 
 	    assertThrows(InsufficientFundsException.class, () -> {
-	        account.withdraw(new BigDecimal("200"));
+	        account.withdraw(new BigDecimal("200"), TEST_DATE);
 	    });
 
 	    assertEquals(new BigDecimal("100"), account.getBalance());
@@ -256,28 +304,69 @@ public class AccountTest {
 	void shouldNotChangeBalanceWhenMinimumBalanceIsViolated() {
 	    Account account = new SavingsAccount("SA001");
 
-	    account.deposit(new BigDecimal("500"));
+	    account.deposit(new BigDecimal("500"), TEST_DATE);
 
 	    assertThrows(InsufficientFundsException.class, () -> {
-	        account.withdraw(new BigDecimal("450"));
+	        account.withdraw(new BigDecimal("450"), TEST_DATE);
 	    });
 
 	    assertEquals(new BigDecimal("500"), account.getBalance());
 	}
 	
+	@Test
+	void shouldRecordWithdrawalTransaction() {
+	    Account account = new SavingsAccount("SA001");
+
+	    account.deposit(new BigDecimal("500"), TEST_DATE);
+	    account.withdraw(new BigDecimal("200"), TEST_DATE);
+
+	    assertEquals(2, account.getTransactionHistory().size());
+
+	    Transaction transaction = account.getTransactionHistory().get(1);
+
+	    assertEquals(TransactionType.WITHDRAWAL, transaction.getType());
+	    assertEquals(new BigDecimal("200"), transaction.getAmount());
+	    assertEquals(TEST_DATE, transaction.getDate());
+	}
 	
+	@Test
+	void shouldNotRecordFailedWithdrawal() {
+	    Account account = new SavingsAccount("SA001");
+
+	    account.deposit(new BigDecimal("500"), TEST_DATE);
+
+	    assertThrows(InsufficientFundsException.class, () -> {
+	        account.withdraw(new BigDecimal("450"), TEST_DATE);
+	    });
+
+	    assertEquals(1, account.getTransactionHistory().size());
+	}
+	
+	@Test
+	void shouldRejectWithdrawalWithNullDate() {
+	    Account account = new CheckingAccount("CA001");
+
+	    account.deposit(new BigDecimal("500"), TEST_DATE);
+
+	    assertThrows(InvalidTransactionException.class, () -> {
+	        account.withdraw(new BigDecimal("200"), null);
+	    });
+
+	    assertEquals(new BigDecimal("500"), account.getBalance());
+	    assertEquals(1, account.getTransactionHistory().size());
+	}
 	
 // Account freezing tests ============================================================
 	@Test
 	void shouldCreateActiveAccountByDefault() {
-	    Account account = new CheckingAccount("A001");
+	    Account account = new CheckingAccount("CA001");
 
 	    assertFalse(account.isFrozen());
 	}
 
 	@Test
 	void shouldFreezeCheckingAccount() {
-	    Account account = new CheckingAccount("A001");
+	    Account account = new CheckingAccount("CA001");
 
 	    account.freezeAccount();
 
@@ -286,7 +375,7 @@ public class AccountTest {
 
 	@Test
 	void shouldFreezeSavingsAccount() {
-	    Account account = new SavingsAccount("A002");
+	    Account account = new SavingsAccount("SA002");
 
 	    account.freezeAccount();
 
@@ -295,8 +384,8 @@ public class AccountTest {
 
 	@Test
 	void shouldPreserveBalanceAfterFreezing() {
-	    Account account = new CheckingAccount("A001");
-	    account.deposit(new BigDecimal("500"));
+	    Account account = new CheckingAccount("CA001");
+	    account.deposit(new BigDecimal("500"), TEST_DATE);
 
 	    account.freezeAccount();
 
@@ -305,7 +394,7 @@ public class AccountTest {
 	
 	@Test
 	void shouldRejectFreezingAlreadyFrozenAccount() {
-	    Account account = new CheckingAccount("A001");
+	    Account account = new CheckingAccount("CA001");
 	    account.freezeAccount();
 
 	    assertThrows(FrozenAccountException.class, () -> {
@@ -315,44 +404,44 @@ public class AccountTest {
 
 	@Test
 	void shouldRejectDepositIntoFrozenAccount() {
-	    Account account = new CheckingAccount("A001");
+	    Account account = new CheckingAccount("CA001");
 	    account.freezeAccount();
 
 	    assertThrows(FrozenAccountException.class, () -> {
-	        account.deposit(new BigDecimal("500"));
+	        account.deposit(new BigDecimal("500"), TEST_DATE);
 	    });
 	}
 
 	@Test
 	void shouldRejectWithdrawalFromFrozenCheckingAccount() {
-	    Account account = new CheckingAccount("A001");
-	    account.deposit(new BigDecimal("500"));
+	    Account account = new CheckingAccount("CA001");
+	    account.deposit(new BigDecimal("500"), TEST_DATE);
 	    account.freezeAccount();
 
 	    assertThrows(FrozenAccountException.class, () -> {
-	        account.withdraw(new BigDecimal("200"));
+	        account.withdraw(new BigDecimal("200"), TEST_DATE);
 	    });
 	}
 
 	@Test
 	void shouldRejectWithdrawalFromFrozenSavingsAccount() {
-	    Account account = new SavingsAccount("A002");
-	    account.deposit(new BigDecimal("500"));
+	    Account account = new SavingsAccount("SA002");
+	    account.deposit(new BigDecimal("500"), TEST_DATE);
 	    account.freezeAccount();
 
 	    assertThrows(FrozenAccountException.class, () -> {
-	        account.withdraw(new BigDecimal("200"));
+	        account.withdraw(new BigDecimal("200"), TEST_DATE);
 	    });
 	}
 
 	@Test
 	void shouldNotChangeBalanceAfterFrozenAccountDeposit() {
-	    Account account = new CheckingAccount("A001");
-	    account.deposit(new BigDecimal("500"));
+	    Account account = new CheckingAccount("CA001");
+	    account.deposit(new BigDecimal("500"), TEST_DATE);
 	    account.freezeAccount();
 
 	    assertThrows(FrozenAccountException.class, () -> {
-	        account.deposit(new BigDecimal("200"));
+	        account.deposit(new BigDecimal("200"), TEST_DATE);
 	    });
 
 	    assertEquals(new BigDecimal("500"), account.getBalance());
@@ -360,12 +449,12 @@ public class AccountTest {
 
 	@Test
 	void shouldNotChangeBalanceAfterFrozenAccountWithdrawal() {
-	    Account account = new CheckingAccount("A001");
-	    account.deposit(new BigDecimal("500"));
+	    Account account = new CheckingAccount("CA001");
+	    account.deposit(new BigDecimal("500"), TEST_DATE);
 	    account.freezeAccount();
 
 	    assertThrows(FrozenAccountException.class, () -> {
-	        account.withdraw(new BigDecimal("200"));
+	        account.withdraw(new BigDecimal("200"), TEST_DATE);
 	    });
 
 	    assertEquals(new BigDecimal("500"), account.getBalance());
@@ -373,11 +462,44 @@ public class AccountTest {
 
 	@Test
 	void shouldCheckFrozenStatusBeforeSavingsMinimumBalance() {
-	    Account account = new SavingsAccount("A002");
+	    Account account = new SavingsAccount("SA002");
 	    account.freezeAccount();
 
 	    assertThrows(FrozenAccountException.class, () -> {
-	        account.withdraw(new BigDecimal("500"));
+	        account.withdraw(new BigDecimal("500"), TEST_DATE);
 	    });
+	}
+	
+	@Test
+	void shouldNotRecordFrozenAccountOperation() {
+	    Account account = new CheckingAccount("CA001");
+
+	    account.freezeAccount();
+
+	    assertThrows(FrozenAccountException.class, () -> {
+	        account.deposit(new BigDecimal("500"), TEST_DATE);
+	    });
+
+	    assertTrue(account.getTransactionHistory().isEmpty());
+	}
+	
+// Transaction history tests ===================================================
+	@Test
+	void shouldPreserveTransactionOrder() {
+	    Account account = new CheckingAccount("CA001");
+
+	    account.deposit(new BigDecimal("500"), TEST_DATE);
+	    account.withdraw(new BigDecimal("200"), TEST_DATE);
+	    account.deposit(new BigDecimal("100"), TEST_DATE);
+
+	    assertEquals(3, account.getTransactionHistory().size());
+	    
+	    assertEquals(TransactionType.DEPOSIT, account.getTransactionHistory().get(0).getType());
+	    assertEquals(TransactionType.WITHDRAWAL, account.getTransactionHistory().get(1).getType());
+	    assertEquals(TransactionType.DEPOSIT, account.getTransactionHistory().get(2).getType());
+	    
+	    assertEquals(new BigDecimal("500"), account.getTransactionHistory().get(0).getAmount());
+	    assertEquals(new BigDecimal("200"), account.getTransactionHistory().get(1).getAmount());
+	    assertEquals(new BigDecimal("100"), account.getTransactionHistory().get(2).getAmount());
 	}
 }
