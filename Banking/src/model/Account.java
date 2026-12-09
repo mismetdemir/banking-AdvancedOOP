@@ -26,7 +26,7 @@ public abstract class Account {
 		return interestStrategy.calculateInterest(balance);
 	}
 	
-	private void validateAmount(BigDecimal amount) {
+	protected void validateAmount(BigDecimal amount) {
 		if(amount == null || amount.signum() <= 0) {
 			throw new InvalidAmountException("Amount must be greater than zero.");
 		}
