@@ -13,9 +13,7 @@ public class Customer {
 	private final List<Account> accounts; 
 	
 	public Customer(String firstName, String lastName) {
-		if(firstName == null || lastName == null) {
-			throw new InvalidCustomerException("Customer name and surname cannot be empty.");
-		}
+		validateCustomerName(firstName, lastName);
 		
 		this.customerID = nextID++;
 		this.firstName = firstName;
@@ -39,6 +37,12 @@ public class Customer {
 	
 	
 // Helper functions
+	private void validateCustomerName(String firstName, String lastName) {
+		if(firstName == null || firstName.isBlank() || lastName == null || lastName.isBlank()) {
+			throw new InvalidCustomerException("Customer name and surname cannot be empty.");
+		}
+	}
+	
 	private void validateAccount(Account account) {
 		if(account == null) {
 			throw new InvalidAccountException("Account cannot be null.");
