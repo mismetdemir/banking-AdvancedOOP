@@ -10,7 +10,7 @@ public enum AccountType {
 		this.factory = factory;
 	}
 	
-	public AccountFactory getAccountFactory() {
+	public AccountFactory getFactory() {
 		return factory;
 	}
 }
