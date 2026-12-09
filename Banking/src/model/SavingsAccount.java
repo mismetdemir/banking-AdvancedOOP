@@ -11,16 +11,13 @@ public class SavingsAccount extends Account {
 	}
 	
 	@Override
-	public void withdraw(BigDecimal amount, LocalDate date) {
-		validateAccountStatus();
-		validateAmount(amount);
-		
-		BigDecimal remainingBalance = getBalance().subtract(amount);
-		
-		if(remainingBalance.compareTo(MINIMUM_BALANCE) < 0) {
-			throw new InsufficientFundsException("Savings accounts must maintain a minimum balance of 100");
-		}
-		
-		super.withdraw(amount, date);
+	public void validateWithdrawal(BigDecimal amount) {
+        super.validateWithdrawal(amount);
+
+        BigDecimal remainingBalance = getBalance().subtract(amount);
+
+        if(remainingBalance.compareTo(MINIMUM_BALANCE) < 0) {
+            throw new InsufficientFundsException("Savings accounts must maintain a minimum balance of 100");
+        }
 	}
 }
