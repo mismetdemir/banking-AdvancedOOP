@@ -7,6 +7,9 @@ import exception.InvalidAccountException;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.ArrayList;
+import java.time.YearMonth;
+import exception.InvalidTransactionException;
+
 
 public abstract class Account {
 	private final String accountNumber;
@@ -14,6 +17,7 @@ public abstract class Account {
 	private final InterestStrategy interestStrategy;
 	private boolean frozen;
 	private final List<Transaction> transactions;
+	private YearMonth lastInterestMonth;
 	
 	protected Account(String accountNumber, InterestStrategy interestStrategy) {
 		validateAccountNumber(accountNumber);
@@ -23,6 +27,7 @@ public abstract class Account {
 		this.interestStrategy = interestStrategy;
 		this.frozen = false;
 		this.transactions = new ArrayList<>();
+		this.lastInterestMonth = null;
 	}
 
 	
@@ -68,6 +73,18 @@ public abstract class Account {
 		}
 	}
 	
+	private void validateInterestDate(LocalDate date) {
+	    if(date == null) {
+	        throw new InvalidTransactionException("Interest date cannot be null.");
+	    }
+
+	    YearMonth interestMonth = YearMonth.from(date);
+
+	    if(lastInterestMonth != null && !interestMonth.isAfter(lastInterestMonth)) {
+	        throw new InvalidTransactionException("Interest cannot be applied to this month.");
+	    }
+	}
+	
 
 // Main methods
 	public void deposit(BigDecimal amount, LocalDate date) {
@@ -98,5 +115,23 @@ public abstract class Account {
 		validateAccountStatus();
 		
 		frozen = true;
+	}
+	
+	public void applyMonthlyInterest(LocalDate date) {
+	    validateAccountStatus();
+	    validateInterestDate(date);
+
+	    BigDecimal interest = calculateInterest();
+
+	    if(interest.signum() == 0) {
+	        return;
+	    }
+
+	    Transaction transaction = new Transaction(TransactionType.INTEREST, interest, date);
+
+	    balance = balance.add(interest);
+	    transactions.add(transaction);
+
+	    lastInterestMonth = YearMonth.from(date);
 	}
 }
