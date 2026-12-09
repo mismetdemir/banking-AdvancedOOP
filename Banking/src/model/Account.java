@@ -1,6 +1,7 @@
 package model;
 import java.math.BigDecimal;
 import exception.InvalidAmountException;
+import exception.InsufficientFundsException;
 
 public abstract class Account {
 	private final String accountNumber;
@@ -34,5 +35,15 @@ public abstract class Account {
 	public void deposit(BigDecimal amount) {
 		validateAmount(amount);
 		balance = balance.add(amount);
+	}
+	
+	public void withdraw(BigDecimal amount) {
+		validateAmount(amount);
+		
+		if(balance.compareTo(amount) < 0) {
+			throw new InsufficientFundsException("Insufficient funds.");
+		}
+		
+		balance = balance.subtract(amount);
 	}
 }
