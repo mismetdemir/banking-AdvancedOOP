@@ -9,8 +9,31 @@ import org.junit.jupiter.api.Test;
 import exception.InvalidAmountException;
 import exception.InsufficientFundsException;
 import exception.FrozenAccountException;
+import exception.InvalidAccountException;;
 
 public class AccountTest {
+	
+// Account creation tests =======================================================
+	@Test
+	void shouldRejectNullAccountNumber() {
+	    assertThrows(InvalidAccountException.class, () -> {
+	        new CheckingAccount(null);
+	    });
+	}
+
+	@Test
+	void shouldRejectEmptyAccountNumber() {
+	    assertThrows(InvalidAccountException.class, () -> {
+	        new CheckingAccount("");
+	    });
+	}
+
+	@Test
+	void shouldRejectBlankAccountNumber() {
+	    assertThrows(InvalidAccountException.class, () -> {
+	        new SavingsAccount(" ");
+	    });
+	}
 	
 // Deposit tests ================================================================
 	@Test
