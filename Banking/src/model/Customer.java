@@ -36,4 +36,29 @@ public class Customer {
 	public List<Account> getAccounts(){
 		return List.copyOf(accounts);
 	}
+	
+	
+// Helper functions
+	private void validateAccount(Account account) {
+		if(account == null) {
+			throw new InvalidAccountException("Account cannot be null.");
+		}
+	}
+	
+	private void validateDuplicateAccount(Account account) {
+		for(Account existingAccount : accounts) {
+			if(existingAccount.getAccountNumber().equals(account.getAccountNumber())) {
+				throw new InvalidAccountException("Account already exists.");
+			}
+		}
+	}
+	
+	
+// Main methods
+	public void addAccount(Account account) {
+		validateAccount(account);
+		validateDuplicateAccount(account);
+		
+		accounts.add(account);
+	}
 }
