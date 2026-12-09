@@ -68,7 +68,7 @@ class CustomerTest {
     @Test
     void shouldAddAccountToCustomer() {
         Customer customer = new Customer("İsmet", "Demir");
-        Account account = new CheckingAccount("CA001");
+        Account account = new CheckingAccount("CA0000001");
 
         customer.addAccount(account);
 
@@ -79,8 +79,8 @@ class CustomerTest {
     void shouldSupportMultipleAccountTypes() {
         Customer customer = new Customer("Ali", "Veli");
 
-        Account checkingAccount = new CheckingAccount("CA001");
-        Account savingsAccount = new SavingsAccount("SA001");
+        Account checkingAccount = new CheckingAccount("CA0000001");
+        Account savingsAccount = new SavingsAccount("SA0000001");
 
         customer.addAccount(checkingAccount);
         customer.addAccount(savingsAccount);
@@ -101,8 +101,8 @@ class CustomerTest {
     void shouldRejectDuplicateAccountNumber() {
         Customer customer = new Customer("İsmet", "Demir");
 
-        Account firstAccount = new CheckingAccount("CA001");
-        Account secondAccount = new CheckingAccount("CA001");
+        Account firstAccount = new CheckingAccount("CA0000001");
+        Account secondAccount = new CheckingAccount("CA0000001");
 
         customer.addAccount(firstAccount);
 

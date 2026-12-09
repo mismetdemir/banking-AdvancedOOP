@@ -40,7 +40,7 @@ public class AccountTest {
 	
 	@Test
 	void shouldCreateAccountWithoutTransactions() {
-	    Account account = new CheckingAccount("CA001");
+	    Account account = new CheckingAccount("CA0000001");
 
 	    assertTrue(account.getTransactionHistory().isEmpty());
 	}
@@ -49,7 +49,7 @@ public class AccountTest {
 // Deposit tests ================================================================
 	@Test
 	void shouldDepositIntoCheckingAccount() {
-		Account account = new CheckingAccount("CA001");
+		Account account = new CheckingAccount("CA0000001");
 		BigDecimal amount = new BigDecimal("100");
 		
 		account.deposit(amount, TEST_DATE);
@@ -59,7 +59,7 @@ public class AccountTest {
 	
 	@Test
 	void shouldDepositIntoSavingsAccount() {
-		Account account = new SavingsAccount("SA001");
+		Account account = new SavingsAccount("SA0000001");
 		BigDecimal amount = new BigDecimal("100");
 		
 		account.deposit(amount, TEST_DATE);
@@ -69,7 +69,7 @@ public class AccountTest {
 	
 	@Test
 	void shouldAccumulateMultipleValidDeposits() {
-		Account account = new SavingsAccount("SA001");
+		Account account = new SavingsAccount("SA0000001");
 		BigDecimal amount1 = new BigDecimal("200.20");
 		BigDecimal amount2 = new BigDecimal("100.10");
 		
@@ -82,7 +82,7 @@ public class AccountTest {
 	
 	@Test
 	void shouldPreventDepositingWhenAmountIsNull() {
-		Account account = new CheckingAccount("CA001");
+		Account account = new CheckingAccount("CA0000001");
 		
 		assertThrows(InvalidAmountException.class, () -> {
 			account.deposit(null, TEST_DATE);
@@ -91,7 +91,7 @@ public class AccountTest {
 	
 	@Test
 	void shouldPreventDepositingWhenAmountIsZero() {
-		Account account = new CheckingAccount("CA001");
+		Account account = new CheckingAccount("CA0000001");
 		
 		assertThrows(InvalidAmountException.class, () -> {
 			account.deposit(BigDecimal.ZERO, TEST_DATE);
@@ -100,7 +100,7 @@ public class AccountTest {
 	
 	@Test
 	void shouldPreventDepositingWhenAmountIsNegative() {
-		Account account = new SavingsAccount("SA001");
+		Account account = new SavingsAccount("SA0000001");
 		
 		assertThrows(InvalidAmountException.class, () -> {
 			account.deposit(new BigDecimal("-100"), TEST_DATE);
@@ -109,7 +109,7 @@ public class AccountTest {
 
 	@Test
 	void shouldNotChangeBalanceWhenDepositIsInvalid() {
-		Account account = new SavingsAccount("SA001");
+		Account account = new SavingsAccount("SA0000001");
 		account.deposit(new BigDecimal("100"), TEST_DATE);
 		
 		assertThrows(InvalidAmountException.class, () -> {
@@ -121,7 +121,7 @@ public class AccountTest {
 	
 	@Test
 	void shouldRecordDepositTransaction() {
-	    Account account = new CheckingAccount("CA001");
+	    Account account = new CheckingAccount("CA0000001");
 
 	    account.deposit(new BigDecimal("500"), TEST_DATE);
 
@@ -136,7 +136,7 @@ public class AccountTest {
 	
 	@Test
 	void shouldNotRecordInvalidDeposit() {
-	    Account account = new CheckingAccount("CA001");
+	    Account account = new CheckingAccount("CA0000001");
 
 	    assertThrows(InvalidAmountException.class, () -> {
 	        account.deposit(new BigDecimal("-100"), TEST_DATE);
@@ -147,7 +147,7 @@ public class AccountTest {
 	
 	@Test
 	void shouldRejectDepositWithNullDate() {
-	    Account account = new CheckingAccount("CA001");
+	    Account account = new CheckingAccount("CA0000001");
 
 	    assertThrows(InvalidTransactionException.class, () -> {
 	        account.deposit(new BigDecimal("500"), null);
@@ -161,7 +161,7 @@ public class AccountTest {
 // Withdraw tests ================================================================
 	@Test
 	void shouldWithdrawFromCheckingAccount() {
-	    Account account = new CheckingAccount("CA001");
+	    Account account = new CheckingAccount("CA0000001");
 	    BigDecimal amount = new BigDecimal("100");
 
 	    account.deposit(new BigDecimal("500"), TEST_DATE);
@@ -172,7 +172,7 @@ public class AccountTest {
 
 	@Test
 	void shouldWithdrawFromSavingsAccount() {
-	    Account account = new SavingsAccount("SA001");
+	    Account account = new SavingsAccount("SA0000001");
 	    BigDecimal amount = new BigDecimal("100");
 
 	    account.deposit(new BigDecimal("500"), TEST_DATE);
@@ -183,7 +183,7 @@ public class AccountTest {
 
 	@Test
 	void shouldAccumulateMultipleValidWithdrawals() {
-	    Account account = new CheckingAccount("CA001");
+	    Account account = new CheckingAccount("CA0000001");
 	    BigDecimal amount1 = new BigDecimal("200.20");
 	    BigDecimal amount2 = new BigDecimal("100.10");
 
@@ -196,7 +196,7 @@ public class AccountTest {
 
 	@Test
 	void shouldWithdrawEntireCheckingAccountBalance() {
-	    Account account = new CheckingAccount("CA001");
+	    Account account = new CheckingAccount("CA0000001");
 	    BigDecimal amount = new BigDecimal("500");
 
 	    account.deposit(amount, TEST_DATE);
@@ -207,7 +207,7 @@ public class AccountTest {
 
 	@Test
 	void shouldWithdrawUntilSavingsAccountMinimumBalance() {
-	    Account account = new SavingsAccount("SA001");
+	    Account account = new SavingsAccount("SA0000001");
 	    BigDecimal amount = new BigDecimal("400");
 
 	    account.deposit(new BigDecimal("500"), TEST_DATE);
@@ -218,7 +218,7 @@ public class AccountTest {
 
 	@Test
 	void shouldPreventWithdrawingWhenAmountIsNull() {
-	    Account account = new CheckingAccount("CA001");
+	    Account account = new CheckingAccount("CA0000001");
 
 	    assertThrows(InvalidAmountException.class, () -> {
 	        account.withdraw(null, TEST_DATE);
@@ -227,7 +227,7 @@ public class AccountTest {
 
 	@Test
 	void shouldPreventWithdrawingWhenAmountIsZero() {
-	    Account account = new CheckingAccount("CA001");
+	    Account account = new CheckingAccount("CA0000001");
 
 	    assertThrows(InvalidAmountException.class, () -> {
 	        account.withdraw(BigDecimal.ZERO, TEST_DATE);
@@ -236,7 +236,7 @@ public class AccountTest {
 
 	@Test
 	void shouldPreventWithdrawingWhenAmountIsNegative() {
-	    Account account = new SavingsAccount("SA001");
+	    Account account = new SavingsAccount("SA0000001");
 
 	    assertThrows(InvalidAmountException.class, () -> {
 	        account.withdraw(new BigDecimal("-100"), TEST_DATE);
@@ -245,7 +245,7 @@ public class AccountTest {
 
 	@Test
 	void shouldPreventWithdrawingWhenBalanceIsInsufficient() {
-	    Account account = new CheckingAccount("CA001");
+	    Account account = new CheckingAccount("CA0000001");
 
 	    account.deposit(new BigDecimal("100"), TEST_DATE);
 
@@ -256,7 +256,7 @@ public class AccountTest {
 
 	@Test
 	void shouldPreventWithdrawingWhenBalanceIsZero() {
-	    Account account = new CheckingAccount("CA001");
+	    Account account = new CheckingAccount("CA0000001");
 
 	    assertThrows(InsufficientFundsException.class, () -> {
 	        account.withdraw(new BigDecimal("100"), TEST_DATE);
@@ -265,7 +265,7 @@ public class AccountTest {
 
 	@Test
 	void shouldPreventWithdrawingBelowSavingsAccountMinimumBalance() {
-	    Account account = new SavingsAccount("SA001");
+	    Account account = new SavingsAccount("SA0000001");
 
 	    account.deposit(new BigDecimal("500"), TEST_DATE);
 
@@ -276,7 +276,7 @@ public class AccountTest {
 
 	@Test
 	void shouldNotChangeBalanceWhenWithdrawalIsInvalid() {
-	    Account account = new CheckingAccount("CA001");
+	    Account account = new CheckingAccount("CA0000001");
 
 	    account.deposit(new BigDecimal("100"), TEST_DATE);
 
@@ -289,7 +289,7 @@ public class AccountTest {
 
 	@Test
 	void shouldNotChangeBalanceWhenFundsAreInsufficient() {
-	    Account account = new CheckingAccount("CA001");
+	    Account account = new CheckingAccount("CA0000001");
 
 	    account.deposit(new BigDecimal("100"), TEST_DATE);
 
@@ -302,7 +302,7 @@ public class AccountTest {
 
 	@Test
 	void shouldNotChangeBalanceWhenMinimumBalanceIsViolated() {
-	    Account account = new SavingsAccount("SA001");
+	    Account account = new SavingsAccount("SA0000001");
 
 	    account.deposit(new BigDecimal("500"), TEST_DATE);
 
@@ -315,7 +315,7 @@ public class AccountTest {
 	
 	@Test
 	void shouldRecordWithdrawalTransaction() {
-	    Account account = new SavingsAccount("SA001");
+	    Account account = new SavingsAccount("SA0000001");
 
 	    account.deposit(new BigDecimal("500"), TEST_DATE);
 	    account.withdraw(new BigDecimal("200"), TEST_DATE);
@@ -331,7 +331,7 @@ public class AccountTest {
 	
 	@Test
 	void shouldNotRecordFailedWithdrawal() {
-	    Account account = new SavingsAccount("SA001");
+	    Account account = new SavingsAccount("SA0000001");
 
 	    account.deposit(new BigDecimal("500"), TEST_DATE);
 
@@ -344,7 +344,7 @@ public class AccountTest {
 	
 	@Test
 	void shouldRejectWithdrawalWithNullDate() {
-	    Account account = new CheckingAccount("CA001");
+	    Account account = new CheckingAccount("CA0000001");
 
 	    account.deposit(new BigDecimal("500"), TEST_DATE);
 
@@ -359,14 +359,14 @@ public class AccountTest {
 // Account freezing tests ============================================================
 	@Test
 	void shouldCreateActiveAccountByDefault() {
-	    Account account = new CheckingAccount("CA001");
+	    Account account = new CheckingAccount("CA0000001");
 
 	    assertFalse(account.isFrozen());
 	}
 
 	@Test
 	void shouldFreezeCheckingAccount() {
-	    Account account = new CheckingAccount("CA001");
+	    Account account = new CheckingAccount("CA0000001");
 
 	    account.freezeAccount();
 
@@ -375,7 +375,7 @@ public class AccountTest {
 
 	@Test
 	void shouldFreezeSavingsAccount() {
-	    Account account = new SavingsAccount("SA002");
+	    Account account = new SavingsAccount("SA0000002");
 
 	    account.freezeAccount();
 
@@ -384,7 +384,7 @@ public class AccountTest {
 
 	@Test
 	void shouldPreserveBalanceAfterFreezing() {
-	    Account account = new CheckingAccount("CA001");
+	    Account account = new CheckingAccount("CA0000001");
 	    account.deposit(new BigDecimal("500"), TEST_DATE);
 
 	    account.freezeAccount();
@@ -394,7 +394,7 @@ public class AccountTest {
 	
 	@Test
 	void shouldRejectFreezingAlreadyFrozenAccount() {
-	    Account account = new CheckingAccount("CA001");
+	    Account account = new CheckingAccount("CA0000001");
 	    account.freezeAccount();
 
 	    assertThrows(FrozenAccountException.class, () -> {
@@ -404,7 +404,7 @@ public class AccountTest {
 
 	@Test
 	void shouldRejectDepositIntoFrozenAccount() {
-	    Account account = new CheckingAccount("CA001");
+	    Account account = new CheckingAccount("CA0000001");
 	    account.freezeAccount();
 
 	    assertThrows(FrozenAccountException.class, () -> {
@@ -414,7 +414,7 @@ public class AccountTest {
 
 	@Test
 	void shouldRejectWithdrawalFromFrozenCheckingAccount() {
-	    Account account = new CheckingAccount("CA001");
+	    Account account = new CheckingAccount("CA0000001");
 	    account.deposit(new BigDecimal("500"), TEST_DATE);
 	    account.freezeAccount();
 
@@ -425,7 +425,7 @@ public class AccountTest {
 
 	@Test
 	void shouldRejectWithdrawalFromFrozenSavingsAccount() {
-	    Account account = new SavingsAccount("SA002");
+	    Account account = new SavingsAccount("SA0000002");
 	    account.deposit(new BigDecimal("500"), TEST_DATE);
 	    account.freezeAccount();
 
@@ -436,7 +436,7 @@ public class AccountTest {
 
 	@Test
 	void shouldNotChangeBalanceAfterFrozenAccountDeposit() {
-	    Account account = new CheckingAccount("CA001");
+	    Account account = new CheckingAccount("CA0000001");
 	    account.deposit(new BigDecimal("500"), TEST_DATE);
 	    account.freezeAccount();
 
@@ -449,7 +449,7 @@ public class AccountTest {
 
 	@Test
 	void shouldNotChangeBalanceAfterFrozenAccountWithdrawal() {
-	    Account account = new CheckingAccount("CA001");
+	    Account account = new CheckingAccount("CA0000001");
 	    account.deposit(new BigDecimal("500"), TEST_DATE);
 	    account.freezeAccount();
 
@@ -462,7 +462,7 @@ public class AccountTest {
 
 	@Test
 	void shouldCheckFrozenStatusBeforeSavingsMinimumBalance() {
-	    Account account = new SavingsAccount("SA002");
+	    Account account = new SavingsAccount("SA0000002");
 	    account.freezeAccount();
 
 	    assertThrows(FrozenAccountException.class, () -> {
@@ -472,7 +472,7 @@ public class AccountTest {
 	
 	@Test
 	void shouldNotRecordFrozenAccountOperation() {
-	    Account account = new CheckingAccount("CA001");
+	    Account account = new CheckingAccount("CA0000001");
 
 	    account.freezeAccount();
 
@@ -486,7 +486,7 @@ public class AccountTest {
 // Transaction history tests ===================================================
 	@Test
 	void shouldPreserveTransactionOrder() {
-	    Account account = new CheckingAccount("CA001");
+	    Account account = new CheckingAccount("CA0000001");
 
 	    account.deposit(new BigDecimal("500"), TEST_DATE);
 	    account.withdraw(new BigDecimal("200"), TEST_DATE);
@@ -507,7 +507,7 @@ public class AccountTest {
 // Interest tests ===============================================================================
 	@Test
 	void shouldApplyMonthlyInterestToSavingsAccount() {
-	    Account account = new SavingsAccount("SA001");
+	    Account account = new SavingsAccount("SA0000001");
 	    account.deposit(new BigDecimal("1000"), TEST_DATE);
 
 	    account.applyMonthlyInterest(TEST_DATE);
@@ -517,7 +517,7 @@ public class AccountTest {
 
 	@Test
 	void shouldNotIncreaseCheckingAccountBalance() {
-	    Account account = new CheckingAccount("CA001");
+	    Account account = new CheckingAccount("CA0000001");
 	    account.deposit(new BigDecimal("1000"), TEST_DATE);
 
 	    account.applyMonthlyInterest(TEST_DATE);
@@ -527,7 +527,7 @@ public class AccountTest {
 
 	@Test
 	void shouldNotApplyInterestToEmptySavingsAccount() {
-	    Account account = new SavingsAccount("SA001");
+	    Account account = new SavingsAccount("SA0000001");
 
 	    account.applyMonthlyInterest(TEST_DATE);
 
@@ -536,7 +536,7 @@ public class AccountTest {
 
 	@Test
 	void shouldRoundMonthlyInterest() {
-	    Account account = new SavingsAccount("SA001");
+	    Account account = new SavingsAccount("SA0000001");
 	    account.deposit(new BigDecimal("123.45"), TEST_DATE);
 
 	    account.applyMonthlyInterest(TEST_DATE);
@@ -546,7 +546,7 @@ public class AccountTest {
 
 	@Test
 	void shouldRecordInterestTransaction() {
-	    Account account = new SavingsAccount("SA001");
+	    Account account = new SavingsAccount("SA0000001");
 	    account.deposit(new BigDecimal("1000"), TEST_DATE);
 
 	    account.applyMonthlyInterest(TEST_DATE);
@@ -562,7 +562,7 @@ public class AccountTest {
 
 	@Test
 	void shouldNotRecordZeroInterestTransaction() {
-	    Account account = new CheckingAccount("CA001");
+	    Account account = new CheckingAccount("CA0000001");
 	    account.deposit(new BigDecimal("1000"), TEST_DATE);
 
 	    account.applyMonthlyInterest(TEST_DATE);
@@ -572,7 +572,7 @@ public class AccountTest {
 
 	@Test
 	void shouldApplyInterestInConsecutiveMonths() {
-	    Account account = new SavingsAccount("SA001");
+	    Account account = new SavingsAccount("SA0000001");
 	    account.deposit(new BigDecimal("1000"), TEST_DATE);
 
 	    account.applyMonthlyInterest(TEST_DATE);
@@ -583,7 +583,7 @@ public class AccountTest {
 	
 	@Test
 	void shouldRejectInterestOnFrozenAccount() {
-	    Account account = new SavingsAccount("SA001");
+	    Account account = new SavingsAccount("SA0000001");
 	    account.deposit(new BigDecimal("1000"), TEST_DATE);
 	    account.freezeAccount();
 
@@ -597,7 +597,7 @@ public class AccountTest {
 
 	@Test
 	void shouldRejectInterestWithNullDate() {
-	    Account account = new SavingsAccount("SA001");
+	    Account account = new SavingsAccount("SA0000001");
 	    account.deposit(new BigDecimal("1000"), TEST_DATE);
 
 	    assertThrows(InvalidTransactionException.class, () -> {
@@ -610,7 +610,7 @@ public class AccountTest {
 
 	@Test
 	void shouldRejectInterestInSameMonth() {
-	    Account account = new SavingsAccount("SA001");
+	    Account account = new SavingsAccount("SA0000001");
 	    account.deposit(new BigDecimal("1000"), TEST_DATE);
 
 	    account.applyMonthlyInterest(TEST_DATE);
@@ -625,7 +625,7 @@ public class AccountTest {
 
 	@Test
 	void shouldRejectInterestForPreviousMonth() {
-	    Account account = new SavingsAccount("SA001");
+	    Account account = new SavingsAccount("SA0000001");
 	    account.deposit(new BigDecimal("1000"), TEST_DATE);
 
 	    account.applyMonthlyInterest(TEST_DATE);
