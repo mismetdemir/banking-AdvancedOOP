@@ -3,6 +3,7 @@ import java.math.BigDecimal;
 import exception.InvalidAmountException;
 import exception.InsufficientFundsException;
 import exception.FrozenAccountException;
+import exception.InvalidAccountException;
 
 public abstract class Account {
 	private final String accountNumber;
@@ -11,6 +12,8 @@ public abstract class Account {
 	private boolean frozen;
 	
 	protected Account(String accountNumber, InterestStrategy interestStrategy) {
+		validateAccountNumber(accountNumber);
+		
 		this.accountNumber = accountNumber;
 		this.balance = BigDecimal.ZERO;
 		this.interestStrategy = interestStrategy;
@@ -34,6 +37,12 @@ public abstract class Account {
 	
 
 // Helper functions	
+	private void validateAccountNumber(String accountNumber) {
+		if(accountNumber == null || accountNumber.isBlank()) {
+			throw new InvalidAccountException("Account number cannot be empty.");
+		}
+	}
+	
 	private BigDecimal calculateInterest() {
 		return interestStrategy.calculateInterest(balance);
 	}
