@@ -93,6 +93,12 @@ public abstract class Account {
 			throw new InsufficientFundsException("Insufficient funds.");
 		}
 	}
+	
+	protected void validateTransferTarget(Account target) {
+		if(target == null || target == this) {
+	        throw new InvalidTransactionException("Transfer requires a different target account.");
+	    }
+	}
 
 // Main methods
 	public void deposit(BigDecimal amount, LocalDate date) {
@@ -136,5 +142,23 @@ public abstract class Account {
 	    transactions.add(transaction);
 
 	    lastInterestMonth = YearMonth.from(date);
+	}
+	
+	public void transferTo(Account target, BigDecimal amount, LocalDate date) {
+		validateTransferTarget(target);
+	    validateWithdrawal(amount);
+	    target.validateAccountStatus();
+
+	    Transaction outgoing = new Transaction(TransactionType.TRANSFER_OUT, amount, date);
+	    Transaction incoming = new Transaction(TransactionType.TRANSFER_IN, amount, date);
+
+	    BigDecimal sourceBalance = balance.subtract(amount);
+	    BigDecimal targetBalance = target.balance.add(amount);
+
+	    balance = sourceBalance;
+	    target.balance = targetBalance;
+
+	    transactions.add(outgoing);
+	    target.transactions.add(incoming);
 	}
 }
