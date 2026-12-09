@@ -4,12 +4,16 @@ import exception.InvalidAmountException;
 import exception.InsufficientFundsException;
 import exception.FrozenAccountException;
 import exception.InvalidAccountException;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.ArrayList;
 
 public abstract class Account {
 	private final String accountNumber;
 	private BigDecimal balance;
 	private final InterestStrategy interestStrategy;
 	private boolean frozen;
+	private final List<Transaction> transactions;
 	
 	protected Account(String accountNumber, InterestStrategy interestStrategy) {
 		validateAccountNumber(accountNumber);
@@ -18,6 +22,7 @@ public abstract class Account {
 		this.balance = BigDecimal.ZERO;
 		this.interestStrategy = interestStrategy;
 		this.frozen = false;
+		this.transactions = new ArrayList<>();
 	}
 
 	
@@ -32,6 +37,10 @@ public abstract class Account {
 	
 	public boolean isFrozen() {
 		return frozen;
+	}
+	
+	public List<Transaction> getTransactionHistory(){
+		return List.copyOf(transactions);
 	}
 	
 	
@@ -61,14 +70,17 @@ public abstract class Account {
 	
 
 // Main methods
-	public void deposit(BigDecimal amount) {
+	public void deposit(BigDecimal amount, LocalDate date) {
 		validateAccountStatus();
 		validateAmount(amount);
 		
+		Transaction transaction = new Transaction(TransactionType.DEPOSIT, amount, date);
+		
 		balance = balance.add(amount);
+		transactions.add(transaction);
 	}
 	
-	public void withdraw(BigDecimal amount) {
+	public void withdraw(BigDecimal amount, LocalDate date) {
 		validateAccountStatus();
 		validateAmount(amount);
 		
@@ -76,7 +88,10 @@ public abstract class Account {
 			throw new InsufficientFundsException("Insufficient funds.");
 		}
 		
+		Transaction transaction = new Transaction(TransactionType.WITHDRAWAL, amount, date);
+		
 		balance = balance.subtract(amount);
+		transactions.add(transaction);
 	}
 	
 	public void freezeAccount() {

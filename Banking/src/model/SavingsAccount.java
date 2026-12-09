@@ -1,6 +1,7 @@
 package model;
 import java.math.BigDecimal;
 import exception.InsufficientFundsException;
+import java.time.LocalDate;
 
 public class SavingsAccount extends Account {
 	private static final BigDecimal MINIMUM_BALANCE = new BigDecimal("100");
@@ -10,7 +11,7 @@ public class SavingsAccount extends Account {
 	}
 	
 	@Override
-	public void withdraw(BigDecimal amount) {
+	public void withdraw(BigDecimal amount, LocalDate date) {
 		validateAccountStatus();
 		validateAmount(amount);
 		
@@ -20,6 +21,6 @@ public class SavingsAccount extends Account {
 			throw new InsufficientFundsException("Savings accounts must maintain a minimum balance of 100");
 		}
 		
-		super.withdraw(amount);
+		super.withdraw(amount, date);
 	}
 }
