@@ -59,7 +59,7 @@ public class Customer {
 	
 	
 // Main methods
-	public void addAccount(Account account) {
+	void addAccount(Account account) {
 		validateAccount(account);
 		validateDuplicateAccount(account);
 		

@@ -94,7 +94,7 @@ public abstract class Account {
 		}
 	}
 	
-	protected void validateTransferTarget(Account target) {
+	private void validateTransferTarget(Account target) {
 		if(target == null || target == this) {
 	        throw new InvalidTransactionException("Transfer requires a different target account.");
 	    }
@@ -144,7 +144,7 @@ public abstract class Account {
 	    lastInterestMonth = YearMonth.from(date);
 	}
 	
-	public void transferTo(Account target, BigDecimal amount, LocalDate date) {
+	void transferTo(Account target, BigDecimal amount, LocalDate date) {
 		validateTransferTarget(target);
 	    validateWithdrawal(amount);
 	    target.validateAccountStatus();
