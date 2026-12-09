@@ -53,11 +53,14 @@ public abstract class Account {
 
 // Main methods
 	public void deposit(BigDecimal amount) {
+		validateAccountStatus();
 		validateAmount(amount);
+		
 		balance = balance.add(amount);
 	}
 	
 	public void withdraw(BigDecimal amount) {
+		validateAccountStatus();
 		validateAmount(amount);
 		
 		if(balance.compareTo(amount) < 0) {
@@ -69,6 +72,7 @@ public abstract class Account {
 	
 	public void freezeAccount() {
 		validateAccountStatus();
+		
 		frozen = true;
 	}
 }

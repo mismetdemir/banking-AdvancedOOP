@@ -11,6 +11,7 @@ public class SavingsAccount extends Account {
 	
 	@Override
 	public void withdraw(BigDecimal amount) {
+		validateAccountStatus();
 		validateAmount(amount);
 		
 		BigDecimal remainingBalance = getBalance().subtract(amount);
