@@ -85,6 +85,14 @@ public abstract class Account {
 	    }
 	}
 	
+	protected void validateWithdrawal(BigDecimal amount) {
+		validateAccountStatus();
+		validateAmount(amount);
+		
+		if(balance.compareTo(amount) < 0) {
+			throw new InsufficientFundsException("Insufficient funds.");
+		}
+	}
 
 // Main methods
 	public void deposit(BigDecimal amount, LocalDate date) {
@@ -98,13 +106,8 @@ public abstract class Account {
 	}
 	
 	public void withdraw(BigDecimal amount, LocalDate date) {
-		validateAccountStatus();
-		validateAmount(amount);
-		
-		if(balance.compareTo(amount) < 0) {
-			throw new InsufficientFundsException("Insufficient funds.");
-		}
-		
+		validateWithdrawal(amount);
+	
 		Transaction transaction = new Transaction(TransactionType.WITHDRAWAL, amount, date);
 		
 		balance = balance.subtract(amount);
