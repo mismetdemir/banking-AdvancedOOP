@@ -3,6 +3,8 @@ import exception.InvalidAccountException;
 import exception.InvalidCustomerException;
 import java.util.Map;
 import java.util.HashMap;
+import java.math.BigDecimal;
+import java.time.LocalDate;
 
 
 public class Bank {
@@ -95,5 +97,12 @@ public class Bank {
         incrementAccountCounter(accountType);
 
         return account;
+    }
+    
+    public void transfer(String sourceAccountNumber, String targetAccountNumber, BigDecimal amount, LocalDate date) {
+    	Account source = getAccount(sourceAccountNumber);
+    	Account target = getAccount(targetAccountNumber);
+
+    	source.transferTo(target, amount, date);
     }
 }
