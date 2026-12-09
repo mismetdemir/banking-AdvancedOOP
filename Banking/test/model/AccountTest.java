@@ -502,4 +502,136 @@ public class AccountTest {
 	    assertEquals(new BigDecimal("200"), account.getTransactionHistory().get(1).getAmount());
 	    assertEquals(new BigDecimal("100"), account.getTransactionHistory().get(2).getAmount());
 	}
+	
+	
+// Interest tests ===============================================================================
+	@Test
+	void shouldApplyMonthlyInterestToSavingsAccount() {
+	    Account account = new SavingsAccount("SA001");
+	    account.deposit(new BigDecimal("1000"), TEST_DATE);
+
+	    account.applyMonthlyInterest(TEST_DATE);
+
+	    assertEquals(new BigDecimal("1010.00"), account.getBalance());
+	}
+
+	@Test
+	void shouldNotIncreaseCheckingAccountBalance() {
+	    Account account = new CheckingAccount("CA001");
+	    account.deposit(new BigDecimal("1000"), TEST_DATE);
+
+	    account.applyMonthlyInterest(TEST_DATE);
+
+	    assertEquals(new BigDecimal("1000"), account.getBalance());
+	}
+
+	@Test
+	void shouldNotApplyInterestToEmptySavingsAccount() {
+	    Account account = new SavingsAccount("SA001");
+
+	    account.applyMonthlyInterest(TEST_DATE);
+
+	    assertEquals(BigDecimal.ZERO, account.getBalance());
+	}
+
+	@Test
+	void shouldRoundMonthlyInterest() {
+	    Account account = new SavingsAccount("SA001");
+	    account.deposit(new BigDecimal("123.45"), TEST_DATE);
+
+	    account.applyMonthlyInterest(TEST_DATE);
+
+	    assertEquals(new BigDecimal("124.68"), account.getBalance());
+	}
+
+	@Test
+	void shouldRecordInterestTransaction() {
+	    Account account = new SavingsAccount("SA001");
+	    account.deposit(new BigDecimal("1000"), TEST_DATE);
+
+	    account.applyMonthlyInterest(TEST_DATE);
+
+	    assertEquals(2, account.getTransactionHistory().size());
+
+	    Transaction transaction = account.getTransactionHistory().get(1);
+
+	    assertEquals(TransactionType.INTEREST, transaction.getType());
+	    assertEquals(new BigDecimal("10.00"), transaction.getAmount());
+	    assertEquals(TEST_DATE, transaction.getDate());
+	}
+
+	@Test
+	void shouldNotRecordZeroInterestTransaction() {
+	    Account account = new CheckingAccount("CA001");
+	    account.deposit(new BigDecimal("1000"), TEST_DATE);
+
+	    account.applyMonthlyInterest(TEST_DATE);
+
+	    assertEquals(1, account.getTransactionHistory().size());
+	}
+
+	@Test
+	void shouldApplyInterestInConsecutiveMonths() {
+	    Account account = new SavingsAccount("SA001");
+	    account.deposit(new BigDecimal("1000"), TEST_DATE);
+
+	    account.applyMonthlyInterest(TEST_DATE);
+	    account.applyMonthlyInterest(TEST_DATE.plusMonths(1));
+
+	    assertEquals(new BigDecimal("1020.10"), account.getBalance());
+	}
+	
+	@Test
+	void shouldRejectInterestOnFrozenAccount() {
+	    Account account = new SavingsAccount("SA001");
+	    account.deposit(new BigDecimal("1000"), TEST_DATE);
+	    account.freezeAccount();
+
+	    assertThrows(FrozenAccountException.class, () -> {
+	        account.applyMonthlyInterest(TEST_DATE);
+	    });
+
+	    assertEquals(new BigDecimal("1000"), account.getBalance());
+	    assertEquals(1, account.getTransactionHistory().size());
+	}
+
+	@Test
+	void shouldRejectInterestWithNullDate() {
+	    Account account = new SavingsAccount("SA001");
+	    account.deposit(new BigDecimal("1000"), TEST_DATE);
+
+	    assertThrows(InvalidTransactionException.class, () -> {
+	        account.applyMonthlyInterest(null);
+	    });
+
+	    assertEquals(new BigDecimal("1000"), account.getBalance());
+	    assertEquals(1, account.getTransactionHistory().size());
+	}
+
+	@Test
+	void shouldRejectInterestInSameMonth() {
+	    Account account = new SavingsAccount("SA001");
+	    account.deposit(new BigDecimal("1000"), TEST_DATE);
+
+	    account.applyMonthlyInterest(TEST_DATE);
+
+	    assertThrows(InvalidTransactionException.class, () -> {
+	        account.applyMonthlyInterest(TEST_DATE.plusDays(1));
+	    });
+
+	    assertEquals(new BigDecimal("1010.00"), account.getBalance());
+	    assertEquals(2, account.getTransactionHistory().size());
+	}
+
+	@Test
+	void shouldRejectInterestForPreviousMonth() {
+	    Account account = new SavingsAccount("SA001");
+	    account.deposit(new BigDecimal("1000"), TEST_DATE);
+
+	    account.applyMonthlyInterest(TEST_DATE);
+
+	    assertThrows(InvalidTransactionException.class, () -> {
+	        account.applyMonthlyInterest(TEST_DATE.minusMonths(1));
+	    });
+	}
 }
